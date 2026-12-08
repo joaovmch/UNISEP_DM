@@ -1,20 +1,86 @@
-import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, TextInput, View } from 'react-native';
+import { use, useState } from "react";
+import {
+    StyleSheet,
+    Text,
+    View,
+    Button,
+    TextInput,
+    Alert
+} from "react-native";
 
-export default function App() {
-  return (
-    <View style={styles.container}>
-      <Text>Open up App.js to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
-  );
+export default function Home() {
+
+    const [usuario, setUsuario] = useState();
+    const [senha, setSenha] = useState();
+
+    function entrar(){
+
+        if(usuario == "admin"  && senha == "12345"){
+            window.alert("Usuário logado com sucesso!");
+        }else{  
+            window.alert("Usuario ou senha invalida");
+            setUsuario("");
+            setSenha("");
+        }
+    }
+
+
+    return (
+        <View style={styles.home}>
+
+            <Text style={styles.texto}>
+                Usuario: {usuario}
+            </Text>
+
+            <Text style={styles.texto}>
+                Senha: {senha}
+            </Text>
+
+            <TextInput
+                style={styles.input}
+                placeholder="Usuário"
+                onChangeText={setUsuario}
+            />
+
+            <TextInput
+                style={styles.input}
+                placeholder="Senha"
+                onChangeText={setSenha}
+                secureTextEntry={true}
+            />
+
+            <View style={styles.btn}>
+                <Button title="Entrar"
+                    onPress={()=>{
+                        entrar()
+                    }}
+                />
+            </View>
+        </View>
+    )
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  }
+    home: {
+        flex: 1,
+        alignItems: 'center',
+        justifyContent: 'center',
+        height: 500,
+        backgroundColor: '#204CC7'
+    },
+    texto: {
+        fontSize: 20,
+        color: '#ffff'
+    },
+    btn: {
+        height: 40,
+        width: 100,
+    },
+    input: {
+        height: 40,
+        width: 500,
+        margin: 12,
+        borderWidth: 1,
+        padding: 10
+    }
 });

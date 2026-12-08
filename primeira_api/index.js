@@ -13,38 +13,102 @@ var data = [{
     status: true
 }];
 
-app.get("/listar", (request, response)=>{
+app.get("/listar", (request, response) => {
     return response.send(data);
 });
 
-app.post("/cadastrar", (request, response)=>{
+app.get("/listar/:id", (request, response) => {
 
-     const {nome, cpf, status} = request.body;
+    const { id } = request.params;
 
-    data.push({id: contador_id, nome, cpf, status});
+    const pessoa = data.filter((item) => {
+        return item.id == id
+    });
 
-    if (!cpf){
-        return response.send("O campo cpf é obrigatorio");
+    if (pessoa.length == 0) {
+        return response.status(400).send({
+            msg: `Pessoa do código ${id} não encontrada!`
+        });
     }
-    contador_id++;
 
-    return response.send("Pessoa cadastrada com sucesso!!");
+    return response.send(pessoa);
+});
 
-    
-
+app.post("/cadastrar", (request, response) => {
     // const nome = request.body.nome;
     // const cpf = request.body.cpf;
     // const status = request.body.status;
 
+    const { nome, cpf, status } = request.body;
+
     // console.log('DADOS DA PESSOA:');
     // console.log(nome);
     // console.log(cpf);
-   //  console.log(status);
+    // console.log(status);
+
+    if (!nome) {
+        return response.status(300).send("O campo NOME é obrigatorio!");
+    } else if (!cpf) {
+        return response.status(300).send("O campo CPF é obrigatorio!");
+    }
+
+    contador_id++;
+
+    data.push({
+        id: contador_id,
+        nome,
+        cpf,
+        status
+    });
+
+    return response.send("Pessoa cadastrada com sucesso!!");
 });
 
+app.delete("/deletar/:id", (request, response) => {
+    const { id } = request.params;
 
+    const indice = data.findIndex((item) => {
+        return item.id == id
+    });
 
+    if (indice !== -1) {
+        data.splice(indice, 1);
+    }
 
-app.listen(8080, ()=>{
+    return response.send(data);
+});
+
+app.put("/atualizar", (request, response) => {
+    const { id, nome, cpf, status } = request.body;
+
+    if (!id) {
+        return response.status(300).send({
+            msg: "O campo id é obrigatorio!"
+        });
+    }
+
+    const indicePessoa = data.findIndex((item) => {
+        return item.id == id;
+    });
+
+    if (indicePessoa == -1) {
+        return response.status(400).send({
+            msg: `O id ${id} não existe!`
+        });
+    }
+
+    data[indicePessoa].nome = nome;
+    data[indicePessoa].cpf = cpf;
+    data[indicePessoa].status = status;
+
+    return response.send(data[indicePessoa]);
+});
+
+app.listen(8080, () => {
     console.log("o servidor está rodando na porta 8080!");
 });
+
+// Status 500 - Erro interno
+// Status 200 - Sucesso
+// Status 400 - Não conseguiu encontrar determinada informação
+// Status 300 - Validações
