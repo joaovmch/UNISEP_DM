@@ -7,10 +7,12 @@ const mysql = knex({
     connection: {
         host: "localhost",
         user: "root",
-        password: "",
+        password: "123456",
         database: "mercado"
     }
 });
+
+
 
 async function testaConexaoComBancoDeDados() {
     try {
